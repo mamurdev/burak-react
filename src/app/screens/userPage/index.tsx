@@ -4,9 +4,18 @@ import InstagramIcon from "@mui/icons-material/Instagram";
 import TelegramIcon from "@mui/icons-material/Telegram";
 import YouTubeIcon from "@mui/icons-material/YouTube";
 import { Settings } from "./Settings";
+import { useHistory } from "react-router-dom";
+import { useGlobals } from "../../hooks/useGlobals";
 import "../../../css/userPage.css";
+import { serverApi } from "../../../lib/config";
+import { MemberType } from "../../../lib/enums/member.enum";
 
 export default function UserPage() {
+  const history = useHistory();
+  const { authMember } = useGlobals();
+
+  if (!authMember) history.push("/");
+
   return (
     <div className={"user-page"}>
       <Container>
@@ -29,17 +38,36 @@ export default function UserPage() {
               >
                 <div className={"order-user-img"}>
                   <img
-                    src={"/icons/default-user.svg"}
+                    src={
+                      authMember?.memberImage
+                        ? `${serverApi}/${authMember.memberImage}`
+                        : "/icons/default-user.svg"
+                    }
                     className={"order-user-avatar"}
                     alt="avatar"
                   />
                   <div className={"order-user-icon-box"}>
-                    <img src={"/icons/user-badge.svg"} alt="badge" />
+                    <img
+                      src={
+                        authMember?.memberType === MemberType.RESTAURANT
+                          ? "/icons/restaurant.svg"
+                          : "/icons/user-badge.svg"
+                      }
+                      alt="badge"
+                    />
                   </div>
                 </div>
-                <span className={"order-user-name"}>Martin</span>
-                <span className={"order-user-prof"}>User</span>
-                <span className={"order-user-prof"}>No address</span>
+                <span className={"order-user-name"}>
+                  {authMember?.memberNick}
+                </span>
+                <span className={"order-user-prof"}>
+                  {authMember?.memberType}
+                </span>
+                <span className={"order-user-prof"}>
+                  {authMember?.memberAddress
+                    ? authMember.memberAddress
+                    : "no Address"}
+                </span>
               </Box>
               <Box className={"user-media-box"}>
                 <FacebookIcon />
@@ -47,7 +75,11 @@ export default function UserPage() {
                 <TelegramIcon />
                 <YouTubeIcon />
               </Box>
-              <p className={"user-desc"}>no description</p>
+              <p className={"user-desc"}>
+                {authMember?.memberDesc
+                  ? authMember.memberDesc
+                  : "no Description"}
+              </p>
             </Box>
           </Stack>
         </Stack>
